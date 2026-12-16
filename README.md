@@ -1,30 +1,42 @@
-
 # Securing Serverless Architectures
 
-A Python-based project demonstrating security principles for serverless architectures through local simulations.
+A hands-on security project demonstrating Zero Trust authentication, secrets management, and runtime isolation using Python, Flask, JWT, and Docker.
 
 ## Project Overview
 
-This project demonstrates three important security concepts:
+This project explores security practices used in serverless architectures by implementing a local simulation of an application containing three independent functions:
+
+- **Order Function** – Handles order creation.
+- **Payment Function** – Simulates payment processing.
+- **Notification Function** – Simulates order notifications.
+
+The project focuses on three core security principles:
 
 1. Zero Trust Security
 2. Secrets Management
 3. Runtime Isolation
 
-It uses Python, Flask and JWT authentication to simulate a serverless application locally.
+It also demonstrates JWT-based authentication, Docker containerization, and automated testing.
 
 ## Architecture
+
+The application uses a Flask-based API gateway simulation with JWT authentication to protect access to application endpoints.
+
+The three application functions are packaged into separate Docker images to demonstrate independent execution and container-level security controls.
 
 See [Project Architecture](documentation/architecture.md) for the architecture diagram.
 
 ## Technologies Used
 
-- Python
-- Flask
-- PyJWT
-- Git
-- GitHub
-- Visual Studio Code
+| Technology | Purpose |
+|---|---|
+| Python | Application development |
+| Flask | REST API |
+| PyJWT | JWT authentication |
+| Docker | Containerization and runtime security |
+| pytest | Automated testing |
+| Git | Version control |
+| GitHub | Source code management |
 
 ## Project Structure
 
@@ -32,92 +44,156 @@ See [Project Architecture](documentation/architecture.md) for the architecture d
 Secure-Serverless-Project/
 │
 ├── order-function/
+│   └── lambda_function.py
+│
 ├── payment-function/
+│   └── lambda_function.py
+│
 ├── notification-function/
+│   └── lambda_function.py
+│
 ├── security/
 │   ├── api_gateway.py
 │   ├── zero_trust.py
 │   ├── secrets_demo.py
 │   └── runtime_isolation.py
 │
+├── docker/
+│   ├── Dockerfile.order
+│   ├── Dockerfile.payment
+│   └── Dockerfile.notification
+│
 ├── tests/
+│
 ├── documentation/
 │   ├── README.md
 │   └── architecture.md
 │
+├── Dockerfile
+├── .dockerignore
 ├── .gitignore
+├── requirements.txt
 └── README.md
 ```
 
 ## Security Features
 
-### 1. Zero Trust
-Verifies user credentials before allowing access.
+### 1. Zero Trust Authentication
+
+- Validates user credentials before granting access.
+- Uses JWT tokens for authenticated API requests.
+- Rejects requests without valid authentication tokens.
+- Protects the orders endpoint.
 
 ### 2. Secrets Management
-Demonstrates retrieving secrets using environment variables and secure input.
+
+- Demonstrates retrieving sensitive configuration through environment variables.
+- Keeps the payment secret separate from application code in the local demonstration.
+- Illustrates the principle of limiting access to sensitive information.
 
 ### 3. Runtime Isolation
-Simulates separate permissions for Order, Payment and Notification functions.
 
-### 4. JWT Authentication
-Protects API endpoints using JSON Web Tokens.
+- Packages Order, Payment, and Notification functions into separate Docker images.
+- Runs containers using a non-root user.
+- Uses read-only filesystem protection.
+- Applies CPU and memory limits.
+- Tests containers with network access disabled.
+
+### 4. Automated Testing
+
+Uses pytest to validate:
+
+- Order, Payment, and Notification functions.
+- Valid and invalid user authentication.
+- Runtime permission restrictions.
+- JWT login and protected API access.
+
+**Current test result: 12 tests passed.**
+
+## Docker Implementation
+
+Build the three function images from the project root:
+
+```bash
+docker build -f docker/Dockerfile.order -t order-function .
+docker build -f docker/Dockerfile.payment -t payment-function .
+docker build -f docker/Dockerfile.notification -t notification-function .
+```
+
+Run the individual functions:
+
+```bash
+docker run --rm order-function
+docker run --rm payment-function
+docker run --rm notification-function
+```
+
+Run with additional security restrictions:
+
+```bash
+docker run --rm --network none --read-only --memory=128m --cpus=0.5 order-function
+```
+
+The same restrictions were tested successfully for the Payment and Notification functions.
 
 ## Installation and Execution
 
-Clone the repository:
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/dharanireddy010-jpg/Securing-Serverless-Architectures.git
 ```
 
-Navigate into the project:
+### 2. Navigate into the project
 
 ```bash
 cd Securing-Serverless-Architectures
 ```
 
-Install dependencies:
+### 3. Install dependencies
 
 ```bash
-py -m pip install Flask PyJWT
+py -m pip install -r requirements.txt
 ```
 
-Run the API:
+### 4. Run the Flask API
 
 ```bash
 py security/api_gateway.py
 ```
 
-Run the integration test:
+The local API runs at:
+
+`http://127.0.0.1:5000`
+
+### 5. Run automated tests
 
 ```bash
-py tests/test_all_functions.py
+py -m pytest -v
 ```
-
-## Testing
-
-The project includes individual tests for:
-- Order Function
-- Payment Function
-- Notification Function
-- Zero Trust Authentication
-- Runtime Permission Simulation
-- JWT Authentication
 
 ## Project Limitations
 
-This is a local simulation. It has not been deployed to AWS. The permission and isolation mechanisms demonstrate concepts and do not provide actual AWS IAM enforcement or infrastructure-level runtime isolation.
+This project is currently implemented and tested locally using Python, Flask, and Docker.
+
+- It has not been deployed to AWS.
+- Flask and JWT simulate API Gateway and authentication concepts; they are not actual AWS API Gateway or Cognito services.
+- Environment variables demonstrate local secrets configuration, not AWS Secrets Manager.
+- The permission simulation does not enforce actual AWS IAM policies.
+- Docker containers demonstrate local process and filesystem isolation controls, not AWS Lambda's managed runtime isolation.
+- The payment function is a dummy simulation and does not process real transactions.
+- Demo credentials and JWT secrets are not suitable for production use.
 
 ## Future Enhancements
 
-- AWS Lambda deployment
-- AWS API Gateway integration
-- Amazon Cognito authentication
-- AWS Secrets Manager integration
-- IAM least-privilege policies
-- CloudWatch monitoring
+- Deploy functions using AWS Lambda.
+- Integrate Amazon API Gateway.
+- Implement Amazon Cognito authentication.
+- Integrate AWS Secrets Manager.
+- Configure IAM least-privilege policies.
+- Add CloudWatch monitoring and logging.
+- Implement CI/CD automation using GitHub Actions.
 
 ## Author
 
-Project developed as an academic Cloud and DevOps security project.
+Developed as an independent personal portfolio project to explore Cloud, DevOps, and application security concepts.
