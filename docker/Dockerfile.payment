@@ -1,0 +1,12 @@
+
+FROM python:3.14-slim
+
+RUN useradd --create-home appuser
+
+WORKDIR /app
+
+COPY --chown=appuser:appuser payment-function/ /app/
+
+USER appuser
+
+CMD ["python", "-c", "import lambda_function; print(lambda_function.lambda_handler({}, {}))"]
