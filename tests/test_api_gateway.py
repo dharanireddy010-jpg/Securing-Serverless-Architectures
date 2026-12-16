@@ -1,6 +1,6 @@
 
-import sys
 import os
+import sys
 
 sys.path.append(
     os.path.join(os.path.dirname(__file__), "..", "security")
@@ -8,28 +8,53 @@ sys.path.append(
 
 from api_gateway import app
 
-client = app.test_client()
 
-# Test 1: Login with valid credentials
-login_response = client.post(
-    "/login",
-    json={"username": "admin", "password": "demo123"}
-)
+def test_login_success():
+    client = app.test_client()
 
-print("Login Status:", login_response.status_code)
+    response = client.post(
+        "/login",
+        json={"username": "admin", "password": "demo123"}
+    )
 
-token = login_response.get_json()["token"]
+    assert response.status_code == 200
+    assert "token" in response.get_json()
 
-# Test 2: Access orders without a token
-response1 = client.get("/orders")
-print("Without Token:", response1.status_code)
-print("Response:", response1.get_json())
 
-# Test 3: Access orders with a valid token
-response2 = client.get(
-    "/orders",
-    headers={"Authorization": "Bearer " + token}
-)
+def test_login_failure():
+    client = app.test_client()
 
-print("With Valid Token:", response2.status_code)
-print("Response:", response2.get_json())
+    response = client.post(
+        "/login",
+        json={"username": "user", "password": "wrong"}
+    )
+
+    assert response.status_code == 401
+
+
+def test_orders_without_token():
+    client = app.test_client()
+
+    response = client.get("/orders")
+
+    assert response.status_code == 401
+
+
+def test_orders_with_valid_token():
+    client = app.test_client()
+
+    login_response = client.post(
+        "/login",
+        json={"username": "admin", "password": "demo123"}
+    )
+
+    token = login_response.get_json()["token"]
+
+    response = client.get(
+        "/orders",
+        headers={"Authorization": f"Bearer {token}"}
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["user"] == "admin"
+

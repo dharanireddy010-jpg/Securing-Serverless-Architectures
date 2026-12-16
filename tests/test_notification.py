@@ -1,4 +1,5 @@
 
+
 import sys
 import os
 import json
@@ -9,7 +10,15 @@ sys.path.append(
 
 from lambda_function import lambda_handler
 
-response = lambda_handler({}, {})
 
-print("Status Code:", response["statusCode"])
-print("Response:", json.loads(response["body"]))
+def test_notification_function():
+    response = lambda_handler({}, {})
+
+    assert response["statusCode"] == 200
+
+    notification = json.loads(response["body"])
+
+    assert notification["notification_id"] == "NOT101"
+    assert notification["order_id"] == "ORD101"
+    assert notification["status"] == "Notification successful"
+
