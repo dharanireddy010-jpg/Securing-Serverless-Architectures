@@ -37,6 +37,8 @@ See [Project Architecture](documentation/architecture.md) for the architecture d
 | pytest | Automated testing |
 | Git | Version control |
 | GitHub | Source code management |
+| GitHub Actions | Continuous Integration and automated security scanning |
+| Trivy | Vulnerability, misconfiguration, and secret scanning |
 
 ## Project Structure
 
@@ -109,6 +111,14 @@ Uses pytest to validate:
 - JWT login and protected API access.
 
 **Current test result: 12 tests passed.**
+## CI/CD and Security Scanning
+
+GitHub Actions automates project validation whenever code is pushed to the main branch or a pull request is created.
+
+- **Python Security Tests:** Runs automated pytest tests.
+- **Trivy Security Scan:** Scans the repository for vulnerabilities, misconfigurations, and exposed secrets.
+
+The Trivy workflow is configured to fail on HIGH and CRITICAL findings.
 
 ## Docker Implementation
 
@@ -171,7 +181,13 @@ The local API runs at:
 ```bash
 py -m pytest -v
 ```
+## Security Scan Documentation
 
+See [Security Scan Report](documentation/security-scan-report.md)
+for details about identified findings, remediation, and verification.
+## Security Scan Documentation
+
+See the [Security Scan Report](documentation/security-scan-report.md) for details about identified findings, fixes, and final verification.
 ## Project Limitations
 
 This project is currently implemented and tested locally using Python, Flask, and Docker.
@@ -197,3 +213,11 @@ This project is currently implemented and tested locally using Python, Flask, an
 ## Author
 
 Developed as an independent personal portfolio project to explore Cloud, DevOps, and application security concepts.
+### 5. CI/CD and Security Scanning
+
+GitHub Actions automates project validation whenever code is pushed to the main branch or a pull request is created.
+
+- Python Security Tests: Runs automated pytest tests.
+- Trivy Security Scan: Scans the repository for vulnerabilities, misconfigurations, and exposed secrets.
+
+The Trivy workflow is configured to fail on HIGH and CRITICAL findings.
