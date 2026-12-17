@@ -146,6 +146,35 @@ docker run --rm --network none --read-only --memory=128m --cpus=0.5 order-functi
 
 The same restrictions were tested successfully for the Payment and Notification functions.
 
+### Running with Docker Compose
+
+Build and start the application:
+
+```bash
+docker compose up -d --build
+```
+
+Check container status:
+
+```bash
+docker compose ps
+```
+
+Access the API at:
+
+http://localhost:5002
+
+Stop the application:
+
+```bash
+docker compose down
+```
+
+Docker Compose simplifies building, starting, and managing the application container.
+
+The Compose-managed application was tested successfully with JWT authentication, protected API access, and non-root container execution.
+
+
 ## Installation and Execution
 
 ### 1. Clone the repository
