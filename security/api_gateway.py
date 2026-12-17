@@ -4,6 +4,9 @@ import jwt
 import datetime
 
 app = Flask(__name__)
+@app.route("/health", methods=["GET"])
+def health():
+    return jsonify({"status": "healthy"}), 200
 
 SECRET_KEY = "local-demo-secret-change-before-sharing"
 
