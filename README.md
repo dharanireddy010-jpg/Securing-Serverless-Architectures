@@ -1,28 +1,30 @@
 # Securing Serverless Architectures
 
-A hands-on security project demonstrating Zero Trust authentication, secrets management, and runtime isolation using Python, Flask, JWT, and Docker.
+A hands-on cloud security portfolio project demonstrating Zero Trust authentication, secrets management, runtime isolation, and secure application design using Python, Flask, JWT, Docker, Terraform, and automated security scanning.
 
 ## Project Overview
 
-This project explores security practices used in serverless architectures by implementing a local simulation of an application containing three independent functions:
+This project explores security principles used in serverless architectures through a locally implemented simulation of an application containing three independent functions:
 
 - **Order Function** – Handles order creation.
 - **Payment Function** – Simulates payment processing.
 - **Notification Function** – Simulates order notifications.
 
-The project focuses on three core security principles:
+The project demonstrates how security controls can be applied to individual application components, API access, sensitive configuration, and container execution.
+
+### Core Security Principles
 
 1. Zero Trust Security
 2. Secrets Management
 3. Runtime Isolation
 
-It also demonstrates JWT-based authentication, Docker containerization, and automated testing.
+Additional features include JWT authentication, Docker containerization, infrastructure as code, automated testing, and CI security scanning.
 
 ## Architecture
 
-The application uses a Flask-based API gateway simulation with JWT authentication to protect access to application endpoints.
+The application uses a Flask-based API Gateway simulation with JWT authentication to protect API endpoints.
 
-The three application functions are packaged into separate Docker images to demonstrate independent execution and container-level security controls.
+The three application functions demonstrate independent application components. Docker provides containerization and runtime security controls, while Terraform configuration defines the planned AWS infrastructure.
 
 See [Project Architecture](documentation/architecture.md) for the architecture diagram.
 
@@ -31,19 +33,22 @@ See [Project Architecture](documentation/architecture.md) for the architecture d
 | Technology | Purpose |
 |---|---|
 | Python | Application development |
-| Flask | REST API |
+| Flask | REST API and API Gateway simulation |
 | PyJWT | JWT authentication |
 | Docker | Containerization and runtime security |
+| Docker Compose | Container orchestration |
+| Terraform | Infrastructure as Code |
+| AWS | Planned cloud deployment |
 | pytest | Automated testing |
 | Git | Version control |
 | GitHub | Source code management |
-| GitHub Actions | Continuous Integration and automated security scanning |
+| GitHub Actions | Continuous Integration |
 | Trivy | Vulnerability, misconfiguration, and secret scanning |
 
 ## Project Structure
 
 ```text
-Secure-Serverless-Project/
+Securing-Serverless-Architectures/
 │
 ├── order-function/
 │   └── lambda_function.py
@@ -65,16 +70,26 @@ Secure-Serverless-Project/
 │   ├── Dockerfile.payment
 │   └── Dockerfile.notification
 │
+├── infrastructure/
+│   └── terraform/
+│
 ├── tests/
 │
 ├── documentation/
 │   ├── README.md
-│   └── architecture.md
+│   ├── architecture.md
+│   └── security-scan-report.md
+│
+├── .github/
+│   └── workflows/
 │
 ├── Dockerfile
+├── docker-compose.yml
 ├── .dockerignore
 ├── .gitignore
 ├── requirements.txt
+├── pytest.ini
+├── LICENSE
 └── README.md
 ```
 
@@ -90,16 +105,16 @@ Secure-Serverless-Project/
 ### 2. Secrets Management
 
 - Demonstrates retrieving sensitive configuration through environment variables.
-- Keeps the payment secret separate from application code in the local demonstration.
+- Keeps sensitive payment configuration separate from application code in the local demonstration.
 - Illustrates the principle of limiting access to sensitive information.
 
 ### 3. Runtime Isolation
 
-- Packages Order, Payment, and Notification functions into separate Docker images.
-- Runs containers using a non-root user.
-- Uses read-only filesystem protection.
+- Demonstrates independent execution of Order, Payment, and Notification functions.
+- Uses non-root container execution.
+- Applies read-only filesystem protection.
 - Applies CPU and memory limits.
-- Tests containers with network access disabled.
+- Demonstrates restricted container network access.
 
 ### 4. Automated Testing
 
@@ -110,19 +125,11 @@ Uses pytest to validate:
 - Runtime permission restrictions.
 - JWT login and protected API access.
 
-**Current test result: 12 tests passed.**
-## CI/CD and Security Scanning
-
-GitHub Actions automates project validation whenever code is pushed to the main branch or a pull request is created.
-
-- **Python Security Tests:** Runs automated pytest tests.
-- **Trivy Security Scan:** Scans the repository for vulnerabilities, misconfigurations, and exposed secrets.
-
-The Trivy workflow is configured to fail on HIGH and CRITICAL findings.
+**Latest local test result: 12 tests passed.**
 
 ## Docker Implementation
 
-Build the three function images from the project root:
+Build the individual function images from the project root:
 
 ```bash
 docker build -f docker/Dockerfile.order -t order-function .
@@ -138,17 +145,15 @@ docker run --rm payment-function
 docker run --rm notification-function
 ```
 
-Run with additional security restrictions:
+Example of running a container with additional restrictions:
 
 ```bash
 docker run --rm --network none --read-only --memory=128m --cpus=0.5 order-function
 ```
 
-The same restrictions were tested successfully for the Payment and Notification functions.
-
 ### Running with Docker Compose
 
-Build and start the application:
+Build and start the API Gateway container:
 
 ```bash
 docker compose up -d --build
@@ -160,9 +165,11 @@ Check container status:
 docker compose ps
 ```
 
-Access the API at:
+Check the health endpoint:
 
-http://localhost:5002
+```text
+http://localhost:5002/health
+```
 
 Stop the application:
 
@@ -170,10 +177,7 @@ Stop the application:
 docker compose down
 ```
 
-Docker Compose simplifies building, starting, and managing the application container.
-
-The Compose-managed application was tested successfully with JWT authentication, protected API access, and non-root container execution.
-
+The Compose configuration applies additional container security controls, including a read-only filesystem, dropped Linux capabilities, resource limits, and `no-new-privileges`.
 
 ## Installation and Execution
 
@@ -189,13 +193,25 @@ git clone https://github.com/dharanireddy010-jpg/Securing-Serverless-Architectur
 cd Securing-Serverless-Architectures
 ```
 
-### 3. Install dependencies
+### 3. Create a virtual environment
+
+```bash
+py -m venv .venv
+```
+
+### 4. Activate the environment (Windows PowerShell)
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### 5. Install dependencies
 
 ```bash
 py -m pip install -r requirements.txt
 ```
 
-### 4. Run the Flask API
+### 6. Run the Flask API
 
 ```bash
 py security/api_gateway.py
@@ -203,20 +219,76 @@ py security/api_gateway.py
 
 The local API runs at:
 
-`http://127.0.0.1:5000`
+```text
+http://127.0.0.1:5000
+```
 
-### 5. Run automated tests
+### 7. Run automated tests
 
 ```bash
 py -m pytest -v
 ```
+
+## API Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Check API health |
+| POST | `/login` | Authenticate and obtain a JWT |
+| GET | `/orders` | Access protected order information |
+
+The `/orders` endpoint requires a valid Bearer token.
+
+## CI/CD and Security Scanning
+
+GitHub Actions automatically runs workflows when code is pushed to the `main` branch or a pull request is created.
+
+### Python Security Tests
+
+- Installs project dependencies.
+- Runs automated pytest tests.
+- Checks application functionality.
+
+### Trivy Security Scan
+
+- Scans the repository for vulnerabilities.
+- Checks infrastructure and configuration for misconfigurations.
+- Scans for exposed secrets.
+- Fails the workflow on HIGH and CRITICAL findings.
+
+**Latest verified GitHub Actions results:**
+
+| Workflow | Latest Run | Status |
+|---|---:|---|
+| Python Security Tests | #10 | Passed |
+| Trivy Security Scan | #7 | Passed |
+
+## Terraform Infrastructure
+
+The `infrastructure/terraform/` directory contains infrastructure definitions for the planned AWS deployment.
+
+The configuration includes resources for:
+
+- AWS Lambda
+- API Gateway
+- Amazon S3
+- Amazon DynamoDB
+- Amazon SQS
+- Amazon EventBridge
+- AWS IAM
+- Amazon Cognito
+- CloudWatch monitoring
+- AWS KMS encryption
+- Budget alerts
+
+The Terraform configuration has passed formatting and validation checks.
+
+**Deployment status:** AWS deployment is currently postponed. The project is implemented and tested locally; AWS resources have not been deployed.
+
 ## Security Scan Documentation
 
-See [Security Scan Report](documentation/security-scan-report.md)
-for details about identified findings, remediation, and verification.
-## Security Scan Documentation
+See the [Security Scan Report](documentation/security-scan-report.md) for details about security findings, remediation, and verification.
 
-See the [Security Scan Report](documentation/security-scan-report.md) for details about identified findings, fixes, and final verification.
 ## Project Limitations
 
 This project is currently implemented and tested locally using Python, Flask, and Docker.
@@ -225,7 +297,7 @@ This project is currently implemented and tested locally using Python, Flask, an
 - Flask and JWT simulate API Gateway and authentication concepts; they are not actual AWS API Gateway or Cognito services.
 - Environment variables demonstrate local secrets configuration, not AWS Secrets Manager.
 - The permission simulation does not enforce actual AWS IAM policies.
-- Docker containers demonstrate local process and filesystem isolation controls, not AWS Lambda's managed runtime isolation.
+- Docker demonstrates local container isolation, not AWS Lambda's managed runtime isolation.
 - The payment function is a dummy simulation and does not process real transactions.
 - Demo credentials and JWT secrets are not suitable for production use.
 
@@ -237,16 +309,10 @@ This project is currently implemented and tested locally using Python, Flask, an
 - Integrate AWS Secrets Manager.
 - Configure IAM least-privilege policies.
 - Add CloudWatch monitoring and logging.
-- Implement CI/CD automation using GitHub Actions.
+- Implement and test a cloud deployment pipeline using GitHub Actions.
 
 ## Author
 
-Developed as an independent personal portfolio project to explore Cloud, DevOps, and application security concepts.
-### 5. CI/CD and Security Scanning
+Developed as an independent, individual portfolio project to explore Cloud Computing, DevOps, Serverless Architecture, and Application Security.
 
-GitHub Actions automates project validation whenever code is pushed to the main branch or a pull request is created.
-
-- Python Security Tests: Runs automated pytest tests.
-- Trivy Security Scan: Scans the repository for vulnerabilities, misconfigurations, and exposed secrets.
-
-The Trivy workflow is configured to fail on HIGH and CRITICAL findings.
+**GitHub Repository:** [Securing Serverless Architectures](https://github.com/dharanireddy010-jpg/Securing-Serverless-Architectures)
